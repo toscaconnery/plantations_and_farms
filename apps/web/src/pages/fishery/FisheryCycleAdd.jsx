@@ -157,6 +157,8 @@ export default function FisheryCycleAdd() {
           </div>
         </div>
 
+        <div style={{color: 'red'}}>When adding new cycle, directly add seed to expenses</div>
+
         {
           loading ? 
           (<p className="fishery-empty">Loading...</p>) 
