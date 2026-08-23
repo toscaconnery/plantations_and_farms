@@ -6,7 +6,17 @@ export default function FisheryCycleHarvestTab() {
     { id: 1, harvest_date: '2026-06-20', buyer: 'Daniel', weight_units: 6, weight_kg: 15 },
     { id: 2, harvest_date: '2026-06-20', buyer: 'Sijon', weight_units: 4, weight_kg: 20 },
     { id: 3, harvest_date: '2026-06-27', buyer: 'Eka', weight_units: 8, weight_kg: 10 },
-    { id: 4, harvest_date: '2026-07-04', buyer: 'Daniel', weight_units: 5, weight_kg: 8 },
+    { id: 4, harvest_date: '2026-07-04', buyer: 'Arab', weight_units: 5, weight_kg: 8 },
+  ]);
+
+  const [smokedHarvests, setSmokedHarvests] = useState([
+    { id: 1, harvest_date: '2026-06-20', buyer: 'Ade', weight_units: 6, weight_kg: 15 },
+    { id: 2, harvest_date: '2026-06-20', buyer: 'Ayu', weight_units: 4, weight_kg: 20 },
+  ]);
+
+  const [transferHarvests, setTransferHarvests] = useState([
+    { id: 1, harvest_date: '2026-06-20', buyer: 'Eka', weight_units: 2, weight_kg: 0 },
+    { id: 2, harvest_date: '2026-06-20', buyer: 'Riki', weight_units: 3, weight_kg: 20 },
   ]);
 
   const [showModal, setShowModal] = useState(false);
@@ -84,64 +94,184 @@ export default function FisheryCycleHarvestTab() {
   }
 
   return (
-    <div className="fishery-detail-section">
-      <div className="fishery-section-header">
-        <h2 className="fishery-detail-section-title">Panen</h2>
-        <button className="fishery-add-btn" onClick={openModal}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          Pembeli
-        </button>
-      </div>
-      <div className="fishery-info-card">
-        {harvests.length === 0 ? (
-          <div className="fishery-detail-row">
-            <span className="fishery-detail-label">Belum ada panen tercatat.</span>
-          </div>
-        ) : (
-          <div className="fishery-table-wrap">
-            <table className="fishery-table">
-              <thead>
-                <tr>
-                  <th>Hari/Tgl</th>
-                  <th>Pembeli</th>
-                  <th className="text-right">Jumlah timbang</th>
-                  <th className="text-right">Jumlah KG</th>
-                  <th className="text-right">Total KG</th>
-                </tr>
-              </thead>
-              <tbody>
-                {harvests.map(h => (
-                  <tr key={h.id} onClick={() => openModal(h)} style={{ cursor: 'pointer' }}>
-                    <td>{formatHarvestDay(h.harvest_date)}</td>
-                    <td>{h.buyer}</td>
-                    <td className="text-right">{h.weight_units} Timbang</td>
-                    <td className="text-right">{h.weight_kg} KG</td>
-                    <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+    <>
+      <div className="fishery-detail-section">
+        <div className="fishery-section-header">
+          <h2 className="fishery-detail-section-title">Panen Besar</h2>
+          <button className="fishery-add-btn" onClick={openModal}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Pembeli
+          </button>
+        </div>
+        <div className="fishery-info-card">
+          {harvests.length === 0 ? (
+            <div className="fishery-detail-row">
+              <span className="fishery-detail-label">Belum ada panen tercatat.</span>
+            </div>
+          ) : (
+            <div className="fishery-table-wrap">
+              <table className="fishery-table">
+                <thead>
+                  <tr>
+                    <th>Hari/Tgl</th>
+                    <th>Pembeli</th>
+                    <th className="text-right">Jumlah timbang</th>
+                    <th className="text-right">Jumlah KG</th>
+                    <th className="text-right">Total KG</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
-                  <td className="text-right fishery-table-grand-total">
-                    {harvests.reduce((sum, h) => sum + h.weight_units, 0)} Timbang
-                  </td>
-                  <td className="text-right fishery-table-grand-total">
-                    {harvests.reduce((sum, h) => sum + h.weight_kg, 0)} KG
-                  </td>
-                  <td className="text-right fishery-table-grand-total">
-                    {harvests.reduce((sum, h) => sum + totalHarvestKg(h), 0)} KG
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {harvests.map(h => (
+                    <tr key={h.id} onClick={() => openModal(h)} style={{ cursor: 'pointer' }}>
+                      <td>{formatHarvestDay(h.harvest_date)}</td>
+                      <td>{h.buyer}</td>
+                      <td className="text-right">{h.weight_units} Timbang</td>
+                      <td className="text-right">{h.weight_kg} KG</td>
+                      <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
+                    <td className="text-right fishery-table-grand-total">
+                      {harvests.reduce((sum, h) => sum + h.weight_units, 0)} Timbang
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {harvests.reduce((sum, h) => sum + h.weight_kg, 0)} KG
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {harvests.reduce((sum, h) => sum + totalHarvestKg(h), 0)} KG
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
 
+      <div className="fishery-detail-section">
+        <div className="fishery-section-header">
+          <h2 className="fishery-detail-section-title">Panen Salai</h2>
+          <button className="fishery-add-btn" onClick={openModal}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Pembeli
+          </button>
+        </div>
+        <div className="fishery-info-card">
+          {smokedHarvests.length === 0 ? (
+            <div className="fishery-detail-row">
+              <span className="fishery-detail-label">Belum ada panen tercatat.</span>
+            </div>
+          ) : (
+            <div className="fishery-table-wrap">
+              <table className="fishery-table">
+                <thead>
+                  <tr>
+                    <th>Hari/Tgl</th>
+                    <th>Pembeli</th>
+                    <th className="text-right">Jumlah timbang</th>
+                    <th className="text-right">Jumlah KG</th>
+                    <th className="text-right">Total KG</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {smokedHarvests.map(h => (
+                    <tr key={h.id} onClick={() => openModal(h)} style={{ cursor: 'pointer' }}>
+                      <td>{formatHarvestDay(h.harvest_date)}</td>
+                      <td>{h.buyer}</td>
+                      <td className="text-right">{h.weight_units} Timbang</td>
+                      <td className="text-right">{h.weight_kg} KG</td>
+                      <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
+                    <td className="text-right fishery-table-grand-total">
+                      {smokedHarvests.reduce((sum, h) => sum + h.weight_units, 0)} Timbang
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {smokedHarvests.reduce((sum, h) => sum + h.weight_kg, 0)} KG
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {smokedHarvests.reduce((sum, h) => sum + totalHarvestKg(h), 0)} KG
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="fishery-detail-section">
+        <div className="fishery-section-header">
+          <h2 className="fishery-detail-section-title">Panen Langsir</h2>
+          <button className="fishery-add-btn" onClick={openModal}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Pembeli
+          </button>
+        </div>
+        <div className="fishery-info-card">
+          {transferHarvests.length === 0 ? (
+            <div className="fishery-detail-row">
+              <span className="fishery-detail-label">Belum ada panen tercatat.</span>
+            </div>
+          ) : (
+            <div className="fishery-table-wrap">
+              <table className="fishery-table">
+                <thead>
+                  <tr>
+                    <th>Hari/Tgl</th>
+                    <th>Pembeli</th>
+                    <th className="text-right">Jumlah timbang</th>
+                    <th className="text-right">Jumlah KG</th>
+                    <th className="text-right">Total KG</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transferHarvests.map(h => (
+                    <tr key={h.id} onClick={() => openModal(h)} style={{ cursor: 'pointer' }}>
+                      <td>{formatHarvestDay(h.harvest_date)}</td>
+                      <td>{h.buyer}</td>
+                      <td className="text-right">{h.weight_units} Timbang</td>
+                      <td className="text-right">{h.weight_kg} KG</td>
+                      <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
+                    <td className="text-right fishery-table-grand-total">
+                      {transferHarvests.reduce((sum, h) => sum + h.weight_units, 0)} Timbang
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {transferHarvests.reduce((sum, h) => sum + h.weight_kg, 0)} KG
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {transferHarvests.reduce((sum, h) => sum + totalHarvestKg(h), 0)} KG
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+      
       {showModal && (
         <div className="fishery-modal-overlay" onClick={closeModal}>
           <div className="fishery-modal" onClick={e => e.stopPropagation()}>
@@ -214,6 +344,6 @@ export default function FisheryCycleHarvestTab() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

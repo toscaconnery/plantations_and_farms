@@ -878,6 +878,10 @@
   border-bottom: none;
 }
 
+.fishery-table tbody tr:hover {
+  background-color: #c5e4e8;
+}
+
 .fishery-table-desc {
   font-weight: 600;
   color: #0f172a;

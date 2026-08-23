@@ -70,7 +70,7 @@ export default function FisheryCycleDetail() {
 
         {activeTab === 'info' && (
           <>
-            <div>To do: start a new cycle button, end cycle button.</div>
+            <div>To do: end cycle button.</div>
             <div>End cycle button should be on harvest tab.</div>
             <FisheryCycleInfoTab
               cycleId={id}

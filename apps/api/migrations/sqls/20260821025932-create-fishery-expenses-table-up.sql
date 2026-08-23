@@ -1,7 +1,7 @@
 CREATE TABLE fishery_expenses (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     pool_cycle_id INT UNSIGNED NOT NULL,
-    category ENUM('bibit','servis_kolam','listrik','boster','pakan','transportasi','operasional_lain') NOT NULL,
+    category ENUM('bibit', 'pakan', 'umum') NOT NULL,
     feed_id INT UNSIGNED NULL COMMENT 'diisi kalau category = pakan',
     description VARCHAR(255) NOT NULL COMMENT 'Uraian',
     expense_date DATE NULL,

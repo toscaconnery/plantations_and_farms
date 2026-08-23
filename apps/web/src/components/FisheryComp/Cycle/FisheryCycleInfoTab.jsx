@@ -82,6 +82,10 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
                   <span className="fishery-detail-label">Biaya Bibit</span>
                   <span className="fishery-detail-value">Rp {Number(cycle.seed_price).toLocaleString('id-ID')}</span>
                 </div>
+                <div className="fishery-detail-row">
+                  <span className="fishery-detail-label">Total Pakan</span>
+                  <span className="fishery-detail-value">100 sak</span>
+                </div>
               </div>
             </div>
 
