@@ -233,18 +233,18 @@ export const addFisheryPoolCycle = async (req, res, next) => {
             end_date: endDate
         }
 
-        const poolCycleId = await FisheryPoolCycleModel.createFisheryPoolCycle(poolCycleParams)
-
-        const poolCycleExpenseId = await FisheryPoolCycleExpenseModel.createFisheryPoolCycleExpense({
-            pool_cycle_id: poolCycleId,
-            category: 'bibit',
-            feed_id: null,
-            description: 'Bibit',
-            expense_date: seed_date,
-            volume: seed_count,
-            unit: 'Ekor',
-            unit_price: Math.floor(seed_price / seed_count),
-            amount: seed_price
+        const poolCycleId = await FisheryPoolCycleModel.createFisheryPoolCycleWithSeedExpense({
+            poolCycleParams,
+            seedExpenseParams: {
+                category: 'bibit',
+                feed_id: null,
+                description: 'Bibit',
+                expense_date: seed_date,
+                volume: seed_count,
+                unit: 'Ekor',
+                unit_price: Math.floor(seed_price / seed_count),
+                amount: seed_price
+            }
         })
 
         res.json({ success: true, data: {
