@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { formatDateShort } from '../../../../../api/src/utils/formatter';
+import { Package, Fish, PaperBag} from 'lucide-react';
 
 export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}) {
 
@@ -117,7 +118,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           pool_cycle_id: cycleId,
-          category: 'operasional_lain',
+          category: 'umum',
           description: expenseForm.description,
           expense_date: expenseForm.expense_date,
           volume: Number(expenseForm.volume),
@@ -154,7 +155,11 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
 
   async function handleFeedSubmit(e) {
     e.preventDefault();
-    if (!feedForm.feed_id || !feedForm.volume || !feedForm.unit || !feedForm.unit_price) {
+    console.log('a ', feedForm.feed_id)
+    console.log('b ', feedForm.volume)
+    // console.log('c ', feedForm.unit)
+    console.log('d ', feedForm.unit_price)
+    if (!feedForm.feed_id || !feedForm.volume || !feedForm.unit_price) {
       setError('Semua field harus diisi.');
       return;
     }
@@ -172,7 +177,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
           description: feedForm.description || (selectedFeed ? selectedFeed.name : 'Pakan'),
           expense_date: feedForm.expense_date,
           volume: Number(feedForm.volume),
-          unit: feedForm.unit,
+          unit: 'Sak',
           unit_price: Number(feedForm.unit_price),
         }),
       });
@@ -191,7 +196,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
         description: feedForm.description || (selectedFeed ? selectedFeed.name : 'Pakan'),
         expense_date: feedForm.expense_date,
         volume: Number(feedForm.volume),
-        unit: feedForm.unit,
+        unit: 'Sak',
         unit_price: Number(feedForm.unit_price),
         amount: Number(feedForm.volume) * Number(feedForm.unit_price),
       };
@@ -246,6 +251,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
             <table className="fishery-table">
               <thead>
                 <tr>
+                  <th></th>
                   <th>Keterangan</th>
                   <th>Jumlah</th>
                   <th className="text-right">Harga Satuan</th>
@@ -255,9 +261,16 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
               <tbody>
                 {expenses.map(ex => (
                   <tr key={ex.id}>
+                    <td>
+                      {
+                        ex.category === 'bibit' ? <Fish size={15}/> : ex.category === 'pakan' ? <PaperBag size={15} /> : <Package size={15}/>
+                      }
+                    </td>
                     <td className="fishery-table-desc">
                       <div>{ex.description}</div>
-                      <div className="fishery-table-date">{formatDateShort(ex.expense_date)}</div>
+                      <div className="fishery-table-date">
+                        {formatDateShort(ex.expense_date)}
+                      </div>
                     </td>
                     <td className="fishery-table-date">
                       <div>{ex.volume}</div>
@@ -270,7 +283,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan="3" className="text-right fishery-table-grand-label">Total</td>
+                  <td colSpan="4" className="text-right fishery-table-grand-label">Total</td>
                   <td className="text-right fishery-table-grand-total">{formatCurrency(totalExpenses(expenses))}</td>
                 </tr>
               </tfoot>
@@ -391,7 +404,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                 </select>
               </div>
 
-              <div className="fishery-form-group">
+              {/* <div className="fishery-form-group">
                 <label htmlFor="feed-desc">Keterangan</label>
                 <input
                   id="feed-desc"
@@ -400,7 +413,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                   onChange={e => setFeedForm({ ...feedForm, description: e.target.value })}
                   placeholder="mis. Pakan Pelet (opsional)"
                 />
-              </div>
+              </div> */}
 
               <div className="fishery-form-group">
                 <label htmlFor="feed-date">Tanggal</label>

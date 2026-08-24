@@ -2,7 +2,13 @@ import pool from '../config/db.js';
 
 export const listFisheryPoolCycleExpensesById = async (poolCycleId) => {
     const [rows] = await pool.query(
-        'SELECT * FROM fishery_expenses WHERE pool_cycle_id = ? AND deleted_at IS NULL',
+        `
+            SELECT e.*, f.name AS feed_name
+            FROM fishery_expenses e
+            LEFT JOIN fishery_feeds f
+            ON e.feed_id = f.id
+            WHERE e.pool_cycle_id = ? 
+            AND e.deleted_at IS NULL`,
         [poolCycleId]
     );
     return rows;

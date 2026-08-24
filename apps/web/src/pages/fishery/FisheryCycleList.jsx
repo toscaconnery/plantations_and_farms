@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 

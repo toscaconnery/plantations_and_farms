@@ -1,5 +1,5 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import {ArrowLeft, Fish, FishSymbol, ChevronLeft, ArrowBigLeft} from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {FishSymbol, ArrowBigLeft} from 'lucide-react';
 
 export default function FisheryHeader({ backTo, compact }) {
   const navigate = useNavigate();
