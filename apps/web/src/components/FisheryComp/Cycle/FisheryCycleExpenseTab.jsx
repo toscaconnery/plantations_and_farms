@@ -1,5 +1,6 @@
 import { useState, useEffect, Fragment } from 'react';
-import { formatDateShort } from '../../../../../api/src/utils/formatter';
+import { toast } from 'sonner';
+import { formatDateShort, formatStringToNumber } from '../../../../../api/src/utils/formatter';
 import { Package, Fish, PaperBag} from 'lucide-react';
 
 export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}) {
@@ -95,6 +96,10 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
     setShowFeedModal(true);
   }
 
+  function openEditModal(expense_id) {
+    console.log('--- expense id', expense_id)
+  }
+
   function closeExpenseModal() {
     setShowExpenseModal(false);
     setError('');
@@ -130,6 +135,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
 
       if (!json.success) {
         setError(json.message || 'Gagal menyimpan biaya.');
+        toast.error(json.message || 'Gagal menyimpan biaya.');
         return;
       }
 
@@ -147,9 +153,11 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
 
       onDataLoaded([...(expenses || []), newExpense]);
       closeExpenseModal();
+      toast.success('Biaya berhasil ditambahkan.');
     } catch (error) {
       console.error(error);
       setError('Terjadi kesalahan. Silakan coba lagi.');
+      toast.error('Terjadi kesalahan. Silakan coba lagi.');
     }
   }
 
@@ -185,6 +193,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
 
       if (!json.success) {
         setError(json.message || 'Gagal menyimpan biaya pakan.');
+        toast.error(json.message || 'Gagal menyimpan biaya pakan.');
         return;
       }
 
@@ -203,9 +212,11 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
 
       onDataLoaded([...(expenses || []), newExpense]);
       closeFeedModal();
+      toast.success('Biaya pakan berhasil ditambahkan.');
     } catch (error) {
       console.error(error);
       setError('Terjadi kesalahan. Silakan coba lagi.');
+      toast.error('Terjadi kesalahan. Silakan coba lagi.');
     }
   }
 
@@ -283,7 +294,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                           </td>
                         </tr>
                       )}
-                      <tr key={ex.id}>
+                      <tr key={ex.id} onClick={() => openEditModal(ex.id)}>
                         <td>
                           {
                             ex.category === 'bibit' ? <Fish size={15}/> : ex.category === 'pakan' ? <PaperBag size={15} /> : <Package size={15}/>
@@ -296,8 +307,8 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                           </div>
                         </td>
                         <td className="fishery-table-date">
-                          <div>{ex.volume}</div>
-                          <div>{ex.unit}</div>
+                          <div className="expense-volume">{formatStringToNumber(ex.volume)}</div>
+                          <div className="expense-unit">{ex.unit}</div>
                         </td>
                         <td className="text-right">{formatCurrency(ex.unit_price)}</td>
                         <td className="text-right fishery-table-total">{formatCurrency(ex.volume * ex.unit_price)}</td>
@@ -358,6 +369,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                     id="expense-volume"
                     type="number"
                     min="0"
+                    step={0.1}
                     value={expenseForm.volume}
                     onChange={e => setExpenseForm({ ...expenseForm, volume: e.target.value })}
                     placeholder="mis. 10"

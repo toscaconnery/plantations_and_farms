@@ -49,3 +49,14 @@ export const formatDateShort = (date) => {
         year: 'numeric'
     }).format(new Date(date))
 }
+
+export const formatStringToNumber = (value) => {
+    if (value === null || value === undefined || value === '') {
+        return '-';
+    }
+
+    return Number(value).toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+    });
+  };

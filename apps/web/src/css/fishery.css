@@ -846,6 +846,14 @@
   background: #fef2f2;
 }
 
+.expense-volume {
+  font-weight: 700;
+}
+.expense-unit {
+  font-style: italic;
+  color: cadetblue;
+}
+
 .fishery-table-wrap {
   overflow-x: auto;
 }
