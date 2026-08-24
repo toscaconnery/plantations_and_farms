@@ -858,7 +858,7 @@
 
 .fishery-table th,
 .fishery-table td {
-  padding: 10px 12px;
+  padding: 4px 12px;
   text-align: left;
   border-bottom: 1px solid #f1f5f9;
   white-space: nowrap;
@@ -916,6 +916,25 @@
 .fishery-table-grand-total {
   font-size: 15px;
   color: #059669;
+}
+
+.fishery-table-category-divider td {
+  background: #f1f5f9;
+  border-top: 2px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 2px 12px;
+}
+
+.fishery-table-category-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fishery-table tbody tr.fishery-table-category-divider:hover {
+  background-color: #f1f5f9;
 }
 
 .text-right {

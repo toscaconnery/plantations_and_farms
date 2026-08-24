@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { formatDateShort } from '../../../../../api/src/utils/formatter';
 import { Package, Fish, PaperBag} from 'lucide-react';
 
@@ -136,7 +136,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
       // Append the new expense to the cached list
       const newExpense = {
         id: json.data.expenseId,
-        category: 'operasional_lain',
+        category: 'umum',
         description: expenseForm.description,
         expense_date: expenseForm.expense_date,
         volume: Number(expenseForm.volume),
@@ -209,6 +209,18 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
     }
   }
 
+  const categoryOrder = { bibit: 1, umum: 2, pakan: 3 };
+  const categoryLabels = { bibit: 'Bibit', umum: 'Umum', pakan: 'Pakan' };
+
+  function sortExpenses(expenses) {
+    if (!expenses) return [];
+    return [...expenses].sort((a, b) => {
+      const catDiff = (categoryOrder[a.category] || 99) - (categoryOrder[b.category] || 99);
+      if (catDiff !== 0) return catDiff;
+      return new Date(a.expense_date) - new Date(b.expense_date);
+    });
+  }
+
   function totalExpenses(expenses) {
     if (!expenses || expenses?.length === 0) return 0;
     return expenses.reduce((sum, e) => sum + Number(e.volume) * Number(e.unit_price), 0);
@@ -259,27 +271,40 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                 </tr>
               </thead>
               <tbody>
-                {expenses.map(ex => (
-                  <tr key={ex.id}>
-                    <td>
-                      {
-                        ex.category === 'bibit' ? <Fish size={15}/> : ex.category === 'pakan' ? <PaperBag size={15} /> : <Package size={15}/>
-                      }
-                    </td>
-                    <td className="fishery-table-desc">
-                      <div>{ex.description}</div>
-                      <div className="fishery-table-date">
-                        {formatDateShort(ex.expense_date)}
-                      </div>
-                    </td>
-                    <td className="fishery-table-date">
-                      <div>{ex.volume}</div>
-                      <div>{ex.unit}</div>
-                    </td>
-                    <td className="text-right">{formatCurrency(ex.unit_price)}</td>
-                    <td className="text-right fishery-table-total">{formatCurrency(ex.volume * ex.unit_price)}</td>
-                  </tr>
-                ))}
+                {sortExpenses(expenses).map((ex, index, sorted) => {
+                  const prev = index > 0 ? sorted[index - 1] : null;
+                  const isNewCategory = !prev || prev.category !== ex.category;
+                  return (
+                    <Fragment key={ex.id}>
+                      {isNewCategory && (
+                        <tr className="fishery-table-category-divider">
+                          <td colSpan="5" className="fishery-table-category-label">
+                            {categoryLabels[ex.category] || ex.category}
+                          </td>
+                        </tr>
+                      )}
+                      <tr key={ex.id}>
+                        <td>
+                          {
+                            ex.category === 'bibit' ? <Fish size={15}/> : ex.category === 'pakan' ? <PaperBag size={15} /> : <Package size={15}/>
+                          }
+                        </td>
+                        <td className="fishery-table-desc">
+                          <div>{ex.description}</div>
+                          <div className="fishery-table-date">
+                            {formatDateShort(ex.expense_date)}
+                          </div>
+                        </td>
+                        <td className="fishery-table-date">
+                          <div>{ex.volume}</div>
+                          <div>{ex.unit}</div>
+                        </td>
+                        <td className="text-right">{formatCurrency(ex.unit_price)}</td>
+                        <td className="text-right fishery-table-total">{formatCurrency(ex.volume * ex.unit_price)}</td>
+                      </tr>
+                    </Fragment>
+                  );
+                })}
               </tbody>
               <tfoot>
                 <tr>
@@ -346,7 +371,7 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                     type="text"
                     value={expenseForm.unit}
                     onChange={e => setExpenseForm({ ...expenseForm, unit: e.target.value })}
-                    placeholder="mis. bulan, trip, bks"
+                    placeholder="mis. bulan, bks, -"
                     required
                   />
                 </div>
@@ -403,17 +428,6 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
                   ))}
                 </select>
               </div>
-
-              {/* <div className="fishery-form-group">
-                <label htmlFor="feed-desc">Keterangan</label>
-                <input
-                  id="feed-desc"
-                  type="text"
-                  value={feedForm.description}
-                  onChange={e => setFeedForm({ ...feedForm, description: e.target.value })}
-                  placeholder="mis. Pakan Pelet (opsional)"
-                />
-              </div> */}
 
               <div className="fishery-form-group">
                 <label htmlFor="feed-date">Tanggal</label>
