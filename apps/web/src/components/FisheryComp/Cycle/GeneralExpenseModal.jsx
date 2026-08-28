@@ -28,9 +28,9 @@ export default function GeneralExpenseModal({
         expense_date: new Date(expense.expense_date)
           .toISOString()
           .split('T')[0],
-        volume: expense.volume,
+        volume: Number(expense.volume),
         unit: expense.unit,
-        unit_price: expense.unit_price,
+        unit_price: Number(expense.unit_price),
       });
     } else {
       setForm(getDefaultForm());

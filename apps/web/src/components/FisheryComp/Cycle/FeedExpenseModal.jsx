@@ -23,13 +23,14 @@ export default function FeedExpenseModal({
     if (!open) return;
 
     if (expense) {
+      console.log('>> expense vol', expense.volume, Number(expense.volume))
       setForm({
         feed_id: String(expense.feed_id),
         expense_date: new Date(expense.expense_date)
           .toISOString()
           .split('T')[0],
-        volume: expense.volume,
-        unit_price: expense.unit_price,
+        volume: Number(expense.volume),
+        unit_price: Number(expense.unit_price),
       });
     } else {
       setForm(getDefaultForm());
@@ -52,6 +53,10 @@ export default function FeedExpenseModal({
 
     try {
       const isEdit = !!expense;
+
+      if (expense) {
+        console.log('>> expense : ', expense.volume)
+      }
 
       const res = await fetch(
         isEdit
@@ -170,7 +175,7 @@ export default function FeedExpenseModal({
                 id="feed-volume"
                 type="number"
                 min="0"
-                step="0.1"
+                step="1"
                 value={form.volume}
                 onChange={(e) =>
                   setForm({ ...form, volume: e.target.value })
