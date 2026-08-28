@@ -13,6 +13,7 @@ import {
     getFisheryPoolCycleDetail,
     getFisheryPoolCycleExpenses,
     addFisheryPoolCycleExpense,
+    editFisheryPoolCycleExpense,
 } from '../../controllers/api/fisheryController.api.js';
 
 import { requireAuth } from '../../middlewares/auth.js';
@@ -42,5 +43,7 @@ router.get('/cycle/:id', requireAuth, getFisheryPoolCycleDetail);
 router.get('/cycle/expense/:id', requireAuth, getFisheryPoolCycleExpenses);
 
 router.post('/cycle/expense/add', requireAuth, addFisheryPoolCycleExpense);
+
+router.post('/cycle/expense/edit', requireAuth, editFisheryPoolCycleExpense);
 
 export default router;

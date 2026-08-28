@@ -24,3 +24,13 @@ export const createFisheryPoolCycleExpense = async ({ pool_cycle_id, category, f
 
     return result.insertId;
 }
+
+export const editFisheryPoolCycleExpense = async ({ expense_id, description, expense_date, volume, unit, unit_price, amount }) => {
+    const [result] = await pool.query(
+        `UPDATE fishery_expenses
+         SET description = ?, expense_date = ?, volume = ?, unit = ?, unit_price = ?, amount = ?
+         WHERE id = ?`,
+        [description, expense_date, volume, unit, unit_price, amount, expense_id]
+    );
+    return result.affectedRows;
+}

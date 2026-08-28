@@ -327,3 +327,51 @@ export const addFisheryPoolCycleExpense = async (req, res, next) => {
         next(error);
     }
 }
+
+export const editFisheryPoolCycleExpense = async (req, res, next) => {
+    try {
+        const {
+            expense_id,
+            pool_cycle_id,
+            category,
+            feed_id,
+            description,
+            expense_date,
+            volume,
+            unit,
+            unit_price,
+        } = req.body;
+
+        if (!pool_cycle_id) {
+            return res.status(400).json({ success: false, message: 'Siklus tidak boleh kosong.' });
+        }
+
+        if (!description) {
+            return res.status(400).json({ success: false, message: 'Keterangan tidak boleh kosong.' });
+        }
+
+        if (!volume) {
+            return res.status(400).json({ success: false, message: 'Volume tidak boleh kosong.' });
+        }
+
+        if (!unit_price) {
+            return res.status(400).json({ success: false, message: 'Harga satuan tidak boleh kosong.' });
+        }
+
+        const amount = Number(volume) * Number(unit_price);
+
+        const expenseId = await FisheryPoolCycleExpenseModel.editFisheryPoolCycleExpense({
+            expense_id,
+            description,
+            expense_date: expense_date || null,
+            volume,
+            unit: unit || null,
+            unit_price,
+            amount,
+        });
+
+        res.json({ success: true, data: { expenseId } });
+    } catch (error) {
+        next(error);
+    }
+}
