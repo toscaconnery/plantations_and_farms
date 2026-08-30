@@ -8,6 +8,7 @@ import {
 
 import GeneralExpenseModal from './GeneralExpenseModal';
 import FeedExpenseModal from './FeedExpenseModal';
+import SeedExpenseModal from './SeedExpenseModal';
 
 export default function FisheryCycleExpenseTab({
   cycleId,
@@ -66,7 +67,7 @@ export default function FisheryCycleExpenseTab({
   }
 
   function openEdit(expense) {
-    if (expense.category === 'bibit') return;
+    // if (expense.category === 'bibit') return;
     setModal({
       type: expense.category,
       expense,
@@ -78,6 +79,7 @@ export default function FisheryCycleExpenseTab({
   }
 
   function upsertExpense(updatedExpense) {
+    console.log('🚀 upsertExpense', updatedExpense)
     const list = expenses || [];
 
     const exists = list.some((e) => e.id === updatedExpense.id);
@@ -262,6 +264,14 @@ export default function FisheryCycleExpenseTab({
           </div>
         )}
       </div>
+
+      <SeedExpenseModal
+        open={modal.type === 'bibit'}
+        expense={modal.expense}
+        cycleId={cycleId}
+        onClose={closeModal}
+        onSaved={upsertExpense}
+      />
 
       <GeneralExpenseModal
         open={modal.type === 'umum'}
