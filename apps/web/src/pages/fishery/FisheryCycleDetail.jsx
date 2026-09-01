@@ -3,8 +3,8 @@ import { useParams } from 'react-router-dom';
 import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 import FisheryCycleInfoTab from '../../components/FisheryComp/Cycle/FisheryCycleInfoTab';
-import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
 import FisheryCycleExpenseTab from '../../components/FisheryComp/Cycle/FisheryCycleExpenseTab';
+import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
 
 export default function FisheryCycleDetail() {
   const { id } = useParams();
@@ -37,6 +37,10 @@ export default function FisheryCycleDetail() {
 
   const handleExpensesDataLoaded = useCallback((data) => {
     updateTabData('expenses', data)
+  }, [updateTabData])
+
+  const handleHarvestDataLoaded = useCallback((data) => {
+    updateTabData('harvest', data)
   }, [updateTabData])
 
   return (
@@ -91,7 +95,15 @@ export default function FisheryCycleDetail() {
           </>
         )}
 
-        {activeTab === 'panen' && (<FisheryCycleHarvestTab />)}
+        {activeTab === 'panen' && (
+          <>
+            <FisheryCycleHarvestTab
+              cycleId={id}
+              harvest={tabData.harvest}
+              onDataLoaded={handleHarvestDataLoaded}
+            />
+          </>
+        )}
 
       </div>
     </>

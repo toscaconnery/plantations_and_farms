@@ -19,14 +19,10 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
         const cycleJson = await cycleRes.json();
         const fetchedCycle = cycleJson.data;
 
-        console.log('C : ', fetchedCycle)
-
         // Fetch pool data using the cycle's pool_id
         const poolRes = await fetch(`/api/v1/fishery/pool/${fetchedCycle.pool_id}`);
         const poolJson = await poolRes.json();
         const fetchedPool = poolJson.data;
-
-        console.log('P : ', fetchedPool)
 
         // Pass both up to the parent so it can cache them
         onDataLoaded({

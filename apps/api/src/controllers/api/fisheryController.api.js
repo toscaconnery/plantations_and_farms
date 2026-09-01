@@ -3,6 +3,7 @@ import * as FisheryPoolModel from '../../models/fisheryPool.model.js';
 import * as FisheryFeedModel from '../../models/fisheryFeed.model.js';
 import * as FisheryPoolCycleModel from '../../models/fisheryPoolCycle.model.js';
 import * as FisheryPoolCycleExpenseModel from '../../models/fisheryPoolCycleExpense.model.js'
+import * as FisheryPoolCycleHarvestModel from '../../models/fisheryPoolCycleHarvest.model.js'
 
 
 export const getFisheryPoolList = async (req, res, next) => {
@@ -333,8 +334,6 @@ export const editFisheryPoolCycleExpense = async (req, res, next) => {
         const {
             expense_id,
             pool_cycle_id,
-            category,
-            feed_id,
             description,
             expense_date,
             volume,
@@ -373,5 +372,110 @@ export const editFisheryPoolCycleExpense = async (req, res, next) => {
         res.json({ success: true, data: { expenseId } });
     } catch (error) {
         next(error);
+    }
+}
+
+export const getFisheryPoolCycleHarvests = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const harvests = await FisheryPoolCycleHarvestModel.listFisheryPoolCycleHarvestsById(id);
+
+        res.json({ success: true, data: harvests, id })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const addFisheryPoolCycleHarvest = async (req, res, next) => {
+    try {
+        const {
+            pool_cycle_id,
+            category,
+            harvest_date,
+            name,
+            scale_count,
+            extra_kg,
+        } = req.body;
+
+        if (!pool_cycle_id) {
+            return res.status(400).json({ success: false, message: 'Siklus tidak boleh kosong.' });
+        }
+
+        if (!category) {
+            return res.status(400).json({ success: false, message: 'Kategori tidak boleh kosong.' });
+        }
+
+        if (!harvest_date) {
+            return res.status(400).json({ success: false, message: 'Tanggal panen tidak boleh kosong.' });
+        }
+
+        if (!name) {
+            return res.status(400).json({ success: false, message: 'Nama pembeli tidak boleh kosong.' });
+        }
+
+        if (!scale_count) {
+            return res.status(400).json({ success: false, message: 'Jumlah timbang tidak boleh kosong.' });
+        }
+
+        if (!extra_kg) {
+            return res.status(400).json({ success: false, message: 'Jumlah tambahan (kg) tidak boleh kosong.' });
+        }
+
+        const harvestId = await FisheryPoolCycleHarvestModel.createFisheryPoolCycleHarvest({
+            pool_cycle_id,
+            category,
+            harvest_date,
+            name,
+            scale_count,
+            extra_kg
+        })
+
+        res.json({ success: true, data: { harvestId } });
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const editFisheryPoolCycleHarvest = async (req, res, next) => {
+    try {
+        const {
+            harvest_id,
+            harvest_date,
+            name,
+            scale_count,
+            extra_kg,
+        } = req.body;
+
+        if (!harvest_id) {
+            return res.status(400).json({ success: false, message: 'ID Panen tidak boleh kosong.' });
+        }
+
+        if (!harvest_date) {
+            return res.status(400).json({ success: false, message: 'Tanggal panen tidak boleh kosong.' });
+        }
+
+        if (!name) {
+            return res.status(400).json({ success: false, message: 'Nama pembeli tidak boleh kosong.' });
+        }
+
+        if (!scale_count) {
+            return res.status(400).json({ success: false, message: 'Jumlah timbang tidak boleh kosong.' });
+        }
+
+        if (!extra_kg) {
+            return res.status(400).json({ success: false, message: 'Jumlah tambahan (kg) tidak boleh kosong.' });
+        }
+
+        const harvestId = await FisheryPoolCycleHarvestModel.editFisheryPoolCycleHarvest({
+            harvest_id,
+            harvest_date,
+            name,
+            scale_count,
+            extra_kg
+        })
+
+        res.json({ success: true, data: { harvestId } });
+    } catch (error) {
+        next(error)
     }
 }

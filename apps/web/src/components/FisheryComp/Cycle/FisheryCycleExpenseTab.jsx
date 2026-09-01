@@ -19,7 +19,7 @@ export default function FisheryCycleExpenseTab({
   const [feeds, setFeeds] = useState([]);
 
   const [modal, setModal] = useState({
-    type: null, // "umum" | "pakan"
+    type: null, // "bibit" | "umum" | "pakan"
     expense: null,
   });
 
