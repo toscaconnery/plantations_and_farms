@@ -413,12 +413,18 @@ export const addFisheryPoolCycleHarvest = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'Nama pembeli tidak boleh kosong.' });
         }
 
-        if (!scale_count) {
-            return res.status(400).json({ success: false, message: 'Jumlah timbang tidak boleh kosong.' });
+        if (Number.isNaN(scale_count) || scale_count < 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Jumlah timbang tidak valid.',
+            });
         }
 
-        if (!extra_kg) {
-            return res.status(400).json({ success: false, message: 'Jumlah tambahan (kg) tidak boleh kosong.' });
+        if (Number.isNaN(extra_kg) || extra_kg < 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Jumlah tambahan (kg) tidak valid.',
+            });
         }
 
         const harvestId = await FisheryPoolCycleHarvestModel.createFisheryPoolCycleHarvest({
@@ -458,12 +464,18 @@ export const editFisheryPoolCycleHarvest = async (req, res, next) => {
             return res.status(400).json({ success: false, message: 'Nama pembeli tidak boleh kosong.' });
         }
 
-        if (!scale_count) {
-            return res.status(400).json({ success: false, message: 'Jumlah timbang tidak boleh kosong.' });
+        if (Number.isNaN(scale_count) || scale_count < 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Jumlah timbang tidak valid.',
+            });
         }
 
-        if (!extra_kg) {
-            return res.status(400).json({ success: false, message: 'Jumlah tambahan (kg) tidak boleh kosong.' });
+        if (Number.isNaN(extra_kg) || extra_kg < 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Jumlah tambahan (kg) tidak valid.',
+            });
         }
 
         const harvestId = await FisheryPoolCycleHarvestModel.editFisheryPoolCycleHarvest({

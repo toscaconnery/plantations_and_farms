@@ -18,7 +18,8 @@ export default function HarvestModal({
 }) {
   const [form, setForm] = useState(getDefaultForm());
   const [error, setError] = useState('');
-  const [editId, setEditId] = useState(null);
+  const isEdit = !!harvest;
+  const editId = harvest ? harvest.id : null;
 
   useEffect(() => {
     if (!open) return;
@@ -42,14 +43,22 @@ export default function HarvestModal({
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (!form.name || !form.scale_count || !form.extra_kg) {
+    console.log(' A ', form.name)
+    console.log(' D ', form.scale_count)
+    console.log(' C ', form.extra_kg)
+    console.log(' D ', form.harvest_date)
+
+
+    if (
+      !form.name.trim() ||
+      Number.isNaN(form.scale_count) ||
+      Number.isNaN(form.extra_kg)) 
+    {
       setError('Semua field harus diisi.');
       return;
     }
 
     try {
-      const isEdit = !!harvest;
-
       if (harvest) {
         console.log('>> harvest : ', harvest.volume)
       }
