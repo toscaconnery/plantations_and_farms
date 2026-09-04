@@ -2,9 +2,9 @@ import ExcelJS from 'exceljs';
 import * as FisheryPoolModel from '../../models/fisheryPool.model.js';
 import * as FisheryFeedModel from '../../models/fisheryFeed.model.js';
 import * as FisheryPoolCycleModel from '../../models/fisheryPoolCycle.model.js';
-import * as FisheryPoolCycleExpenseModel from '../../models/fisheryPoolCycleExpense.model.js'
-import * as FisheryPoolCycleHarvestModel from '../../models/fisheryPoolCycleHarvest.model.js'
-
+import * as FisheryPoolCycleExpenseModel from '../../models/fisheryPoolCycleExpense.model.js';
+import * as FisheryPoolCycleHarvestModel from '../../models/fisheryPoolCycleHarvest.model.js';
+import { formatDateIDN } from '../../utils/formatter.js';
 
 export const getFisheryPoolList = async (req, res, next) => {
     try {
@@ -491,3 +491,421 @@ export const editFisheryPoolCycleHarvest = async (req, res, next) => {
         next(error)
     }
 }
+
+export const exportPoolCycleExpenseReportXLSX = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const poolCycle = await FisheryPoolCycleModel.findFisheryPoolCycleById(id);
+        const expenses = await FisheryPoolCycleExpenseModel.listFisheryPoolCycleExpensesById(id);
+
+        const poolName = poolCycle.label;
+        const startDate = poolCycle.seed_date;
+
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('BIAYA');
+
+        const CURRENCY_FMT = '_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-';
+        const thin = { style: 'thin' };
+        const hair = { style: 'hair' };
+
+        // Apply formatting to each data row
+        const applyRowStyle = (row) => {
+            // No.
+            row.getCell(1).alignment = {
+                horizontal: 'center',
+                vertical: 'middle',
+            };
+
+            // Date (B:D merged)
+            row.getCell(2).alignment = {
+                horizontal: 'center',
+                vertical: 'middle',
+            };
+
+            // Description (E:M merged) - wrapped text
+            row.getCell(5).alignment = {
+                horizontal: 'left',
+                vertical: 'top',
+                wrapText: true,
+            };
+
+            // Volume (N:O merged)
+            row.getCell(14).alignment = {
+                horizontal: 'center',
+                vertical: 'middle',
+            };
+
+            // Unit (P:Q merged)
+            row.getCell(16).alignment = {
+                horizontal: 'center',
+                vertical: 'middle',
+            };
+
+            // Unit Price (R:T merged)
+            row.getCell(18).alignment = {
+                horizontal: 'right',
+                vertical: 'middle',
+            };
+
+            // Amount (U:X merged)
+            row.getCell(21).alignment = {
+                horizontal: 'right',
+                vertical: 'middle',
+            };
+
+            // Borders
+            row.getCell(1).border = {
+                top: hair,
+                bottom: hair,
+                left: thin,
+                right: hair,
+            };
+
+            row.getCell(2).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(5).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(14).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(16).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(18).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(21).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: thin,
+            };
+        };
+
+        const applyTotalRowStyle = (row) => {
+            // Borders
+            row.getCell(1).border = {
+                top: hair,
+                bottom: hair,
+                left: thin,
+                right: hair,
+            };
+
+            row.getCell(14).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(16).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+
+            row.getCell(18).border = {
+                top: hair,
+                bottom: hair,
+                left: hair,
+                right: hair,
+            };
+        };
+
+        sheet.getRow(1).height = 9
+        sheet.getRow(2).height = 9
+        sheet.getRow(3).height = 9
+        sheet.getRow(4).height = 9
+
+        // Column widths (only the leading column of each merged group matters)
+        sheet.getColumn('A').width = 6;
+        sheet.getColumn('B').width = 4;
+        sheet.getColumn('C').width = 4;
+        sheet.getColumn('D').width = 4;
+        sheet.getColumn('E').width = 3;
+        sheet.getColumn('F').width = 3;
+        sheet.getColumn('G').width = 3;
+        sheet.getColumn('H').width = 3;
+        sheet.getColumn('I').width = 3;
+        sheet.getColumn('J').width = 4;
+        sheet.getColumn('K').width = 4;
+        sheet.getColumn('L').width = 4;
+        sheet.getColumn('M').width = 4;
+        sheet.getColumn('N').width = 4;
+        sheet.getColumn('O').width = 4;
+        sheet.getColumn('P').width = 4;
+        sheet.getColumn('Q').width = 4;
+        sheet.getColumn('R').width = 4;
+        sheet.getColumn('S').width = 4;
+        sheet.getColumn('T').width = 4;
+        sheet.getColumn('U').width = 4;
+        sheet.getColumn('V').width = 4;
+        sheet.getColumn('W').width = 4;
+        sheet.getColumn('X').width = 4;
+
+        // --- Title ---
+        sheet.mergeCells('A5:X5');
+
+        const title = sheet.getCell('A5');
+        title.value = 'BIAYA DAN PENGGUNAAN PAKAN KOLAM IKAN';
+        title.font = {
+            name: 'Arial',
+            size: 14,
+            bold: true,
+        };
+        title.alignment = {
+            horizontal: 'center',
+            vertical: 'center',
+        };
+
+        // --- Pool info ---
+        sheet.getCell('A9').value = 'NAMA KOLAM';
+        sheet.getCell('F9').value = `:  ${poolName}`;
+
+        const startDateFormatted = formatDateIDN(startDate)
+        sheet.getCell('A10').value = 'TGL. MASUK BIBIT';
+        sheet.getCell('F10').value = `:  ${startDateFormatted}`;
+
+        ['A9', 'F9', 'A10', 'F10'].forEach((addr) => {
+            sheet.getCell(addr).font = {
+                name: 'Arial',
+                size: 11,
+            };
+        });
+
+        // --- Header row ---
+        const headerRow = 12;
+        sheet.getRow(headerRow).height = 31.5;
+
+        const headers = [
+            ['A', 'A', 'No.'],
+            ['B', 'D', 'Hari/Tangggal'],
+            ['E', 'M', 'Uraian'],
+            ['N', 'O', 'Volume'],
+            ['P', 'Q', 'Satuan'],
+            ['R', 'T', 'Harga Satuan'],
+            ['U', 'X', 'Jumlah'],
+        ];
+
+        headers.forEach(([from, to, label]) => {
+            if (from !== to) {
+                sheet.mergeCells(`${from}${headerRow}:${to}${headerRow}`);
+            }
+
+            const cell = sheet.getCell(`${from}${headerRow}`);
+
+            cell.value = label;
+            cell.font = {
+                name: 'Arial',
+                size: 11,
+            };
+            cell.alignment = {
+                horizontal: 'center',
+                vertical: 'center',
+                wrapText: true,
+            };
+            cell.border = {
+                top: thin,
+                bottom: thin,
+                left: hair,
+                right: hair,
+            };
+        });
+
+        sheet.getCell(`A${headerRow}`).border = {
+            top: thin,
+            bottom: thin,
+            left: thin,
+            right: hair,
+        };
+
+        sheet.getCell(`U${headerRow}`).border = {
+            top: thin,
+            bottom: thin,
+            left: hair,
+            right: thin,
+        };
+
+        // --- Data rows ---
+        const startRow = 13;
+        let r = startRow;
+
+        expenses.forEach((e, idx) => {
+            sheet.mergeCells(`B${r}:D${r}`);
+            sheet.mergeCells(`E${r}:M${r}`);
+            sheet.mergeCells(`N${r}:O${r}`);
+            sheet.mergeCells(`P${r}:Q${r}`);
+            sheet.mergeCells(`R${r}:T${r}`);
+            sheet.mergeCells(`U${r}:X${r}`);
+
+            sheet.getCell(`A${r}`).value = idx + 1;
+            sheet.getCell(`B${r}`).value = e.expense_date;
+            sheet.getCell(`E${r}`).value = e.description;
+            sheet.getCell(`N${r}`).value = Number(e.volume);
+            sheet.getCell(`P${r}`).value = e.unit;
+            sheet.getCell(`R${r}`).value = Number(e.unit_price);
+            sheet.getCell(`U${r}`).value = {
+                formula: `N${r}*R${r}`,
+            };
+
+            // Font
+            ['A', 'B', 'E', 'N', 'P', 'R', 'U'].forEach((col) => {
+                sheet.getCell(`${col}${r}`).font = {
+                    name: 'Arial',
+                    size: 11,
+                };
+            });
+
+            // Number formats
+            sheet.getCell(`B${r}`).numFmt = 'dd/mm/yyyy';
+            sheet.getCell(`R${r}`).numFmt = CURRENCY_FMT;
+            sheet.getCell(`U${r}`).numFmt = CURRENCY_FMT;
+
+            // Apply alignment, borders, and wrapping
+            applyRowStyle(sheet.getRow(r));
+
+            // Manually adjust height for wrapped text in merged cells
+            const text = String(e.description || '');
+            const charsPerLine = 40; // adjust if needed
+            const lineCount = Math.max(1, Math.ceil(text.length / charsPerLine));
+            sheet.getRow(r).height = Math.max(16, lineCount * 16);
+
+            r++;
+        });
+
+        // --- Divider ---
+        sheet.mergeCells(`B${r}:D${r}`);
+        sheet.mergeCells(`E${r}:M${r}`);
+        sheet.mergeCells(`N${r}:O${r}`);
+        sheet.mergeCells(`P${r}:Q${r}`);
+        sheet.mergeCells(`R${r}:T${r}`);
+        sheet.mergeCells(`U${r}:X${r}`);
+        sheet.getCell(`U${r}`).value = '-';
+        applyRowStyle(sheet.getRow(r));
+        r++;
+
+
+        // --- Total row ---
+        sheet.mergeCells(`N${r}:O${r}`);
+        sheet.mergeCells(`P${r}:Q${r}`);
+        sheet.mergeCells(`R${r}:T${r}`);
+        sheet.mergeCells(`U${r}:X${r}`);
+
+        const totalRow = r;
+        applyTotalRowStyle(sheet.getRow(r));
+
+        sheet.mergeCells(`B${totalRow}:M${totalRow}`);
+
+        const jumlahLabel = sheet.getCell(`B${totalRow}`);
+        jumlahLabel.value = 'JUMLAH';
+        jumlahLabel.font = {
+            name: 'Arial',
+            size: 11,
+            bold: true,
+        };
+        jumlahLabel.alignment = {
+            horizontal: 'center',
+            vertical: 'center',
+        };
+        jumlahLabel.border = {
+            top: hair,
+            bottom: hair,
+            left: hair,
+            right: hair,
+        };
+
+        const totalCell = sheet.getCell(`U${totalRow}`);
+        totalCell.value = {
+            formula: `SUM(U${startRow}:X${totalRow - 1})`,
+        };
+        totalCell.font = {
+            name: 'Arial',
+            size: 11,
+            bold: true,
+        };
+        totalCell.alignment = {
+            horizontal: 'right',
+            vertical: 'middle',
+        };
+        totalCell.numFmt = CURRENCY_FMT;
+        totalCell.border = {
+            top: hair,
+            bottom: hair,
+            left: hair,
+            right: thin,
+        };
+
+        // --- Place and Date row ---
+        r += 2;
+        const today = new Date();
+        const formatDateToday = formatDateIDN(today);
+        sheet.getCell(`P${r}`).value = `Koto Mesjid, ${formatDateToday}`;
+
+        // --- Name row ---
+        r += 4;
+        const userName = res?.locals?.user?.name
+        sheet.getCell(`P${r}`).value = userName || 'ADMIN';
+
+        // --- Print / Page setup ---
+        sheet.views = [
+            { style: 'pageBreakPreview' }
+        ];
+
+        sheet.pageSetup = {
+            paperSize: 9,          // 9 = A4. Use 1 for Letter.
+            orientation: 'portrait',
+            fitToPage: true,
+            fitToWidth: 1,         // fit all columns onto 1 page width
+            fitToHeight: 0,        // 0 = don't constrain page height, paginate vertically as needed
+            margins: {
+                left: 0.3, right: 0.3,
+                top: 0.4, bottom: 0.4,
+                header: 0.2, footer: 0.2,
+            },
+            printArea: `A1:X50`,   // only print the table area
+            horizontalCentered: true,
+        };
+
+
+        const fileName = `Laporan_Biaya ${poolCycle.label}.xlsx`;
+
+        res.setHeader(
+            'Content-Type',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+
+        res.setHeader(
+            'Content-Disposition',
+            `attachment; filename="${fileName}"`
+        );
+
+        await workbook.xlsx.write(res);
+        res.end();
+
+    } catch (err) {
+        next(err);
+    }
+};

@@ -1,5 +1,4 @@
 import * as LinkyUrlModel from '../../models/linkyUrl.model.js'
-import { capitalize, formatDate } from '../../utils/formatter.js';
 
 export const shortenLink = async (req, res, next) => {
     try {

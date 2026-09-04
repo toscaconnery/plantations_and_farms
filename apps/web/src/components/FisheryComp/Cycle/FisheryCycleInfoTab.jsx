@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { formatDateIDN } from '../../../../../api/src/utils/formatter';
+import { FileChartColumn } from 'lucide-react';
 
 export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}) {
 
@@ -43,6 +44,62 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
     return <p className="fishery-empty">Loading...</p>;
   }
 
+  const downloadBiayaReport = async () => {
+    try {
+      console.log('trying to download report')
+      const response = await fetch(`/api/v1/fishery/report/expense/${cycleId}`);
+      
+      if (!response.ok) throw new Error('Failed to download');
+
+      // Convert response to blob
+      const blob = await response.blob();
+      
+      // Create a temporary link element
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Biaya_${cycle.label}.xlsx`; // Or set based on headers
+      
+      // Append to body, click, and remove
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      
+      // Clean up the object URL
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download error:', error);
+    }
+  }
+
+  const downloadPanenReport = async () => {
+    try {
+      console.log('trying to download report')
+      const response = await fetch(`/api/v1/fishery/report/harvest/${cycleId}`);
+      
+      if (!response.ok) throw new Error('Failed to download');
+
+      // Convert response to blob
+      const blob = await response.blob();
+      
+      // Create a temporary link element
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Panen_${cycle.label}.xlsx`; // Or set based on headers
+      
+      // Append to body, click, and remove
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      
+      // Clean up the object URL
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download error:', error);
+    }
+  }
+
   return (
     <>
       {
@@ -64,6 +121,19 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
             </div>
 
             <div className="fishery-detail-section">
+              <div className="fishery-section-header">
+                <div></div>
+                <div>
+                  <button className="fishery-add-btn mr-10" onClick={() => downloadBiayaReport()}>
+                    <FileChartColumn size={15}/>
+                    Biaya
+                  </button>
+                  <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
+                    <FileChartColumn size={15}/>
+                    Panen
+                  </button>
+                </div>
+              </div>
               <h2 className="fishery-detail-section-title">Info Siklus</h2>
               <div className="fishery-info-card">
                 <div className="fishery-detail-row">
