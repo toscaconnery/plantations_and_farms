@@ -4,7 +4,7 @@ import * as FisheryFeedModel from '../../models/fisheryFeed.model.js';
 import * as FisheryPoolCycleModel from '../../models/fisheryPoolCycle.model.js';
 import * as FisheryPoolCycleExpenseModel from '../../models/fisheryPoolCycleExpense.model.js';
 import * as FisheryPoolCycleHarvestModel from '../../models/fisheryPoolCycleHarvest.model.js';
-import { formatDateIDN } from '../../utils/formatter.js';
+import { formatDateIDN, formatDateWithDayIDN } from '../../utils/formatter.js';
 
 export const getFisheryPoolList = async (req, res, next) => {
     try {
@@ -905,6 +905,173 @@ export const exportPoolCycleExpenseReportXLSX = async (req, res, next) => {
         await workbook.xlsx.write(res);
         res.end();
 
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const exportPoolCycleHarvestReportXLSX = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const poolCycle = await FisheryPoolCycleModel.findFisheryPoolCycleById(id);
+        const harvests = await FisheryPoolCycleHarvestModel.getFisheryPoolCycleBigHarvestsById(id);
+
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('PANEN');
+
+        const thin = { style: 'thin' };
+        const KG_FMT = '_(* #,##0_);_(* \\(#,##0\\);_(* "-"??_);_(@_)';
+
+        // --- Column widths ---
+        sheet.getColumn('A').width = 5;
+        sheet.getColumn('B').width = 19.71;
+        sheet.getColumn('C').width = 21;
+        sheet.getColumn('D').width = 4.57;
+        sheet.getColumn('E').width = 13.29;
+        sheet.getColumn('F').width = 5.57;
+        sheet.getColumn('G').width = 7.57;
+        sheet.getColumn('H').width = 10.29;
+
+        // --- Title ---
+        sheet.mergeCells('A2:H2');
+        sheet.getRow(2).height = 20.4;
+        const title = sheet.getCell('A2');
+        title.value = `RINCIAN PANEN KOLAM ${poolCycle.label}`;
+        title.font = { name: 'Calibri', size: 14, bold: true };
+        title.alignment = { horizontal: 'center' };
+
+        // --- Header (rows 4-5) ---
+        sheet.mergeCells('A4:A5');
+        sheet.mergeCells('B4:B5');
+        sheet.mergeCells('C4:C5');
+        sheet.mergeCells('D4:G4');
+        sheet.mergeCells('H4:H5');
+        sheet.mergeCells('D5:E5');
+        sheet.mergeCells('F5:G5');
+
+        sheet.getRow(4).height = 23.25;
+        sheet.getRow(5).height = 27.75;
+
+        sheet.getCell('A4').value = 'NO.';
+        sheet.getCell('B4').value = 'HARI/TGL.';
+        sheet.getCell('C4').value = 'PEMBELI';
+        sheet.getCell('D4').value = 'JUMLAH';
+        sheet.getCell('H4').value = 'TOTAL KG';
+        sheet.getCell('D5').value = 'Jumlah Timbang';
+        sheet.getCell('F5').value = 'Jumlah Kg';
+
+        sheet.getCell('A4').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ['A4', 'B4', 'C4', 'D4', 'H4', 'D5', 'F5'].forEach((addr) => {
+            const cell = sheet.getCell(addr);
+            cell.font = { name: 'Calibri', size: 11 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = { top: thin, bottom: thin, left: thin, right: thin };
+        });
+
+        // --- Data rows ---
+        const startRow = 6;
+        let r = startRow;
+
+        harvests.forEach((h, idx) => {
+            sheet.getCell(`A${r}`).value = idx + 1;
+            sheet.getCell(`B${r}`).value = formatDateWithDayIDN(h.harvest_date);
+            sheet.getCell(`C${r}`).value = h.name;
+            sheet.getCell(`D${r}`).value = Number(h.scale_count);
+            sheet.getCell(`E${r}`).value = 'Timbang';
+            sheet.getCell(`F${r}`).value = Number(h.extra_kg);
+            sheet.getCell(`G${r}`).value = 'Kg';
+            sheet.getCell(`H${r}`).value = { formula: `(D${r}*45)+F${r}` };
+
+            sheet.getRow(r).height = 24.95;
+
+            ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].forEach((col) => {
+                const cell = sheet.getCell(`${col}${r}`);
+                cell.font = { name: 'Calibri', size: 12 };
+                cell.alignment = {
+                    horizontal: ['C', 'E', 'G'].includes(col) ? undefined : 'center', // C/E/G left as general, matching template
+                    vertical: 'middle',
+                };
+            });
+
+            ['A', 'B', 'C', 'H'].forEach((col) => {
+                const cell = sheet.getCell(`${col}${r}`);
+                cell.border = { top: thin, bottom: thin, left: thin, right: thin };
+            });
+
+            sheet.getCell(`D${r}`).border = { top: thin, bottom: thin, left: thin };
+            sheet.getCell(`E${r}`).border = { top: thin, bottom: thin, right: thin };
+
+            sheet.getCell(`F${r}`).border = { top: thin, bottom: thin, left: thin };
+            sheet.getCell(`G${r}`).border = { top: thin, bottom: thin, right: thin };
+
+            sheet.getCell(`H${r}`).alignment = { horizontal: 'right' }
+
+            r++;
+        });
+
+        // --- Total row ---
+        const totalRow = r;
+        sheet.mergeCells(`B${totalRow}:C${totalRow}`);
+        sheet.getRow(totalRow).height = 24.95;
+
+        sheet.getCell(`B${totalRow}`).value = 'JUMLAH KOLAM';
+        sheet.getCell(`D${totalRow}`).value = { formula: `SUM(D${startRow}:D${totalRow - 1})` };
+        sheet.getCell(`E${totalRow}`).value = 'Timbang';
+        sheet.getCell(`F${totalRow}`).value = { formula: `SUM(F${startRow}:F${totalRow - 1})` };
+        sheet.getCell(`G${totalRow}`).value = 'Kg';
+        sheet.getCell(`H${totalRow}`).value = { formula: `SUM(H${startRow}:H${totalRow - 1})` };
+        sheet.getCell(`H${totalRow}`).numFmt = KG_FMT;
+
+        ['A', 'B', 'D', 'F', 'H'].forEach((col) => {
+            const cell = sheet.getCell(`${col}${totalRow}`);
+            cell.font = { name: 'Calibri', size: 12, bold: true };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        });
+
+        ['E', 'G'].forEach((col) => {
+            const cell = sheet.getCell(`${col}${totalRow}`);
+            cell.font = { name: 'Calibri', size: 12, bold: true };
+            cell.alignment = { horizontal: 'left', vertical: 'middle' };
+        });
+
+        ['A', 'B', 'H'].forEach((col) => {
+            const cell = sheet.getCell(`${col}${totalRow}`);
+            cell.border = { top: thin, bottom: thin, left: thin, right: thin };
+        });
+
+        sheet.getCell(`D${totalRow}`).border = { top: thin, bottom: thin, left: thin };
+        sheet.getCell(`E${totalRow}`).border = { top: thin, bottom: thin, right: thin };
+
+        sheet.getCell(`F${totalRow}`).border = { top: thin, bottom: thin, left: thin };
+        sheet.getCell(`G${totalRow}`).border = { top: thin, bottom: thin, right: thin };
+
+        // --- Print / Page setup ---
+        sheet.views = [
+            { style: 'pageBreakPreview' }
+        ];
+
+        sheet.pageSetup = {
+            paperSize: 9,          // 9 = A4. Use 1 for Letter.
+            orientation: 'portrait',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            margins: {
+                left: 0.3, right: 0.3,
+                top: 0.4, bottom: 0.4,
+                header: 0.2, footer: 0.2,
+            },
+            printArea: `A1:H${totalRow+2}`,
+            horizontalCentered: true,
+        };
+
+        const fileName = `Laporan_Panen ${poolCycle.label}.xlsx`;
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+
+        await workbook.xlsx.write(res);
+        res.end();
     } catch (err) {
         next(err);
     }

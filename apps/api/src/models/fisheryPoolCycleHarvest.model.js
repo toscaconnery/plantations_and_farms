@@ -14,6 +14,21 @@ export const listFisheryPoolCycleHarvestsById = async (poolCycleId) => {
     return rows;
 }
 
+export const getFisheryPoolCycleBigHarvestsById = async (poolCycleId) => {
+    const [rows] = await pool.query(
+        `
+            SELECT h.*
+            FROM fishery_harvests h
+            WHERE h.pool_cycle_id = ?
+            AND h.category = 'besar'
+            AND h.deleted_at IS NULL
+            ORDER BY h.harvest_date ASC, h.created_at ASC
+        `,
+        [poolCycleId]
+    );
+    return rows;
+}
+
 export const createFisheryPoolCycleHarvest = async ({pool_cycle_id, category, harvest_date, name, scale_count, extra_kg}) => {
     const [result] = await pool.query(
         `INSERT INTO fishery_harvests
@@ -35,13 +50,3 @@ export const editFisheryPoolCycleHarvest = async ({ harvest_id, harvest_date, na
 
     return result.affectedRows;
 }
-
-// export const editFisheryPoolCycleExpense = async ({ expense_id, description, expense_date, volume, unit, unit_price, amount }) => {
-//     const [result] = await pool.query(
-//         `UPDATE fishery_expenses
-//          SET description = ?, expense_date = ?, volume = ?, unit = ?, unit_price = ?, amount = ?
-//          WHERE id = ?`,
-//         [description, expense_date, volume, unit, unit_price, amount, expense_id]
-//     );
-//     return result.affectedRows;
-// }

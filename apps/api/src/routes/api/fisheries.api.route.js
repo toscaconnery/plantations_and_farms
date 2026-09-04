@@ -18,6 +18,7 @@ import {
     addFisheryPoolCycleHarvest,
     editFisheryPoolCycleHarvest,
     exportPoolCycleExpenseReportXLSX,
+    exportPoolCycleHarvestReportXLSX,
 } from '../../controllers/api/fisheryController.api.js';
 
 import { requireAuth } from '../../middlewares/auth.js';
@@ -57,5 +58,7 @@ router.post('/cycle/harvest/add', requireAuth, addFisheryPoolCycleHarvest);
 router.post('/cycle/harvest/edit', requireAuth, editFisheryPoolCycleHarvest);
 
 router.get('/report/expense/:id', requireAuth, exportPoolCycleExpenseReportXLSX);
+
+router.get('/report/harvest/:id', requireAuth, exportPoolCycleHarvestReportXLSX);
 
 export default router;
