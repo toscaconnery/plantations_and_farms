@@ -15,7 +15,7 @@ export default function FarmList() {
   const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
-    fetch('/api/v1/plantations')
+    fetch('/api/v1/plantation')
       .then(res => res.json())
       .then(data => {
         if (data.success) setPlantations(data.data);
@@ -46,7 +46,7 @@ export default function FarmList() {
     setDeleteError('');
 
     try {
-      const res = await fetch(`/api/v1/plantations/${deleteTarget}`, { method: 'DELETE' });
+      const res = await fetch(`/api/v1/plantation/${deleteTarget}`, { method: 'DELETE' });
       const data = await res.json();
 
       if (!data.success) {

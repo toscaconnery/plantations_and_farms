@@ -18,7 +18,7 @@ export default function FarmAdd() {
     setError('');
 
     try {
-      const res = await fetch('/api/v1/plantations', {
+      const res = await fetch('/api/v1/plantation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), area_ha: Number(area) }),

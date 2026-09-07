@@ -150,7 +150,7 @@ export default function FarmDetail() {
   const [expenseError, setExpenseError] = useState('');
 
   useEffect(() => {
-    fetch(`/api/v1/plantations/${id}`)
+    fetch(`/api/v1/plantation/${id}`)
       .then(res => res.json())
       .then(data => {
         if (data.success) setPlantation(data.data);
@@ -165,7 +165,7 @@ export default function FarmDetail() {
   }, [id])
 
   const refreshPlantation = async () => {
-    const res = await fetch(`/api/v1/plantations/${id}`);
+    const res = await fetch(`/api/v1/plantation/${id}`);
     const data = await res.json();
     if (data.success) setPlantation(data.data);
   };
@@ -235,8 +235,8 @@ export default function FarmDetail() {
     try {
       const isEditing = editActivity !== null;
       const url = isEditing
-        ? `/api/v1/plantations/activities/${editActivity.id}`
-        : `/api/v1/plantations/${id}/activities`;
+        ? `/api/v1/plantation/activities/${editActivity.id}`
+        : `/api/v1/plantation/${id}/activities`;
       const method = isEditing ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
@@ -308,8 +308,8 @@ export default function FarmDetail() {
     try {
       const isEditing = expenseId !== null;
       const url = isEditing
-        ? `/api/v1/plantations/expenses/${expenseId}`
-        : `/api/v1/plantations/activities/${expenseActivity.id}/expenses`;
+        ? `/api/v1/plantation/expenses/${expenseId}`
+        : `/api/v1/plantation/activities/${expenseActivity.id}/expenses`;
       const method = isEditing ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
@@ -343,7 +343,7 @@ export default function FarmDetail() {
     if (!confirm('Delete this expense?')) return;
 
     try {
-      const res = await fetch(`/api/v1/plantations/expenses/${expenseIdToDelete}`, { method: 'DELETE' });
+      const res = await fetch(`/api/v1/plantation/expenses/${expenseIdToDelete}`, { method: 'DELETE' });
       const data = await res.json();
 
       if (!data.success) {

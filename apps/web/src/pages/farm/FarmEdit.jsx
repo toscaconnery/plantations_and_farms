@@ -27,7 +27,7 @@ export default function FarmEdit() {
     setError('');
 
     try {
-      const res = await fetch(`/api/v1/plantations/edit/${id}`, {
+      const res = await fetch(`/api/v1/plantation/edit/${id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), area_ha: Number(area) }),
@@ -49,7 +49,7 @@ export default function FarmEdit() {
   };
 
   useEffect(() => {
-    fetch(`/api/v1/plantations/${id}`)
+    fetch(`/api/v1/plantation/${id}`)
       .then(res => res.json())
       .then(data => {
         if (data.success) setPlantation(data.data);
