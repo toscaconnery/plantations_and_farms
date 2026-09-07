@@ -34,3 +34,6 @@ coverage/
 *.idea
 
 .continue/
+
+# Host related files
+host-docs/
