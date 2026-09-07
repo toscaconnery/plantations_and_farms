@@ -45,6 +45,14 @@ export default function FisheryHeader({ backTo, compact }) {
           >
             Siklus
           </button>
+          <button 
+            className={`fishery-navbar-link ${
+              currentPath.startsWith('/fishery/report') ? 'fishery-navbar-active' : ''
+            }`} 
+            onClick={() => navigate('/fishery/report')}
+          >
+            Laporan
+          </button>
         </div>
       </div>
     </nav>
