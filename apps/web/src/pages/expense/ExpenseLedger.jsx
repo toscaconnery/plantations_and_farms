@@ -12,6 +12,21 @@ const initialExpenses = [
   // { id: 5, person: 'You', productName: 'Sabun Cuci Piring', price: 15000, quantity: 2, discount: 2000, date: '2026-06-07' },
 ];
 
+/* Supported currencies: code -> Intl locale + display info.
+   Add more entries here to support additional countries/currencies. */
+const CURRENCIES = {
+  IDR: { locale: 'id-ID', symbol: 'Rp', label: 'Indonesian Rupiah (Rp)', fractionDigits: 0 },
+  SGD: { locale: 'en-SG', symbol: 'S$', label: 'Singapore Dollar (S$)', fractionDigits: 2 },
+  USD: { locale: 'en-US', symbol: '$', label: 'US Dollar ($)', fractionDigits: 2 },
+  MYR: { locale: 'ms-MY', symbol: 'RM', label: 'Malaysian Ringgit (RM)', fractionDigits: 2 },
+  EUR: { locale: 'en-IE', symbol: '€', label: 'Euro (€)', fractionDigits: 2 },
+  GBP: { locale: 'en-GB', symbol: '£', label: 'British Pound (£)', fractionDigits: 2 },
+  JPY: { locale: 'ja-JP', symbol: '¥', label: 'Japanese Yen (¥)', fractionDigits: 0 },
+  AUD: { locale: 'en-AU', symbol: 'A$', label: 'Australian Dollar (A$)', fractionDigits: 2 },
+};
+
+const DEFAULT_CURRENCY = 'IDR';
+
 /* Deterministic color from a person's name */
 function stringToColor(str) {
     // FNV-1a hash — better bit avalanche than simple charCode shifting
@@ -30,13 +45,24 @@ function stringToColor(str) {
     return `hsl(${hue}, 55%, 50%)`;
 }
 
-const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('id-ID', {
+/* Formats an amount using the given currency code's locale + fraction digits. */
+const formatCurrency = (amount, currencyCode = DEFAULT_CURRENCY) => {
+  const meta = CURRENCIES[currencyCode] || CURRENCIES[DEFAULT_CURRENCY];
+  return new Intl.NumberFormat(meta.locale, {
     style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    currency: currencyCode,
+    minimumFractionDigits: meta.fractionDigits,
+    maximumFractionDigits: meta.fractionDigits,
   }).format(amount);
+};
+
+/* Formats a plain number (no currency symbol) using the currency's locale. */
+const formatNumber = (amount, currencyCode = DEFAULT_CURRENCY) => {
+  const meta = CURRENCIES[currencyCode] || CURRENCIES[DEFAULT_CURRENCY];
+  return Number(amount).toLocaleString(meta.locale, {
+    minimumFractionDigits: meta.fractionDigits,
+    maximumFractionDigits: meta.fractionDigits,
+  });
 };
 
 const TrashIcon = () => (
@@ -56,6 +82,7 @@ export default function ExpenseLedger () {
   const [expenses, setExpenses] = useState(initialExpenses);
   const [showForm, setShowForm] = useState(false);
   const [personFilter, setPersonFilter] = useState('All');
+  const [currencyCode, setCurrencyCode] = useState(DEFAULT_CURRENCY);
   const [form, setForm] = useState({
     id: null,
     person: 'You',
@@ -67,7 +94,7 @@ export default function ExpenseLedger () {
   });
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [formMode, setFormMode] = useState('create');
-  
+
 
   const filteredExpenses = personFilter === 'All'
     ? expenses
@@ -180,7 +207,7 @@ export default function ExpenseLedger () {
   };
 
   const handleExportJSON = () => {
-    const dataStr = JSON.stringify(expenses, null, 2);
+    const dataStr = JSON.stringify({ currency: currencyCode, expenses }, null, 2);
     const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -199,7 +226,10 @@ export default function ExpenseLedger () {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const data = JSON.parse(event.target.result);
+        const parsed = JSON.parse(event.target.result);
+        // Support both the new { currency, expenses } shape and the
+        // older plain-array export format for backwards compatibility.
+        const data = Array.isArray(parsed) ? parsed : parsed.expenses;
         if (!Array.isArray(data)) {
           alert('Invalid format: JSON must be an array of expense items.');
           return;
@@ -214,6 +244,9 @@ export default function ExpenseLedger () {
           date: item.date || new Date().toISOString().split('T')[0],
         }));
         setExpenses(validated);
+        if (!Array.isArray(parsed) && parsed.currency && CURRENCIES[parsed.currency]) {
+          setCurrencyCode(parsed.currency);
+        }
       } catch (err) {
         alert('Failed to parse JSON file: ' + err.message);
       }
@@ -242,6 +275,7 @@ export default function ExpenseLedger () {
     }
 
     const total = items.reduce((s, e) => s + (e.price * e.quantity - e.discount), 0);
+    const currencyMeta = CURRENCIES[currencyCode] || CURRENCIES[DEFAULT_CURRENCY];
 
     // Calculate the total content height so the PDF trims exactly to fit
     const lineHeight = 4.5;
@@ -291,10 +325,10 @@ export default function ExpenseLedger () {
 
     doc.setFont('courier', 'normal');
     doc.setFontSize(7);
-    const dateStr = new Date().toLocaleDateString('id-ID', {
+    const dateStr = new Date().toLocaleDateString(currencyMeta.locale, {
       day: '2-digit', month: '2-digit', year: 'numeric',
     });
-    const timeStr = new Date().toLocaleTimeString('id-ID', {
+    const timeStr = new Date().toLocaleTimeString(currencyMeta.locale, {
       hour: '2-digit', minute: '2-digit',
     });
     text(`${dateStr}  ${timeStr}`, pageWidth / 2, y, { align: 'center' });
@@ -333,13 +367,13 @@ export default function ExpenseLedger () {
 
       text(displayName.toUpperCase(), marginX, y);
       text(String(e.quantity), marginX + 35, y, { align: 'right' });
-      text(Number(e.price).toLocaleString('id-ID'), marginX + 50, y, { align: 'right' });
-      text(Number(subtotal).toLocaleString('id-ID'), pageWidth - marginX, y, { align: 'right' });
+      text(formatNumber(e.price, currencyCode), marginX + 50, y, { align: 'right' });
+      text(formatNumber(subtotal, currencyCode), pageWidth - marginX, y, { align: 'right' });
       y += lineHeight;
 
       if (e.discount > 0) {
         doc.setTextColor(120);
-        text(`  DISCOUNT : (${Number(e.discount).toLocaleString('id-ID')})`, marginX, y);
+        text(`  DISCOUNT : (${formatNumber(e.discount, currencyCode)})`, marginX, y);
         doc.setTextColor(0);
         y += lineHeight;
       }
@@ -352,8 +386,8 @@ export default function ExpenseLedger () {
     // ── Total ─────────────────────────────────────────────
     doc.setFont('courier', 'bold');
     doc.setFontSize(7.5);
-    text('TOTAL BELANJA :', marginX, y);
-    text(Number(total).toLocaleString('id-ID'), pageWidth - marginX, y, { align: 'right' });
+    text(`TOTAL BELANJA (${currencyCode}) :`, marginX, y);
+    text(formatNumber(total, currencyCode), pageWidth - marginX, y, { align: 'right' });
     y += lineHeight + 1;
 
     const totalDiscount = items.reduce((s, e) => s + e.discount, 0);
@@ -361,7 +395,7 @@ export default function ExpenseLedger () {
       doc.setFont('courier', 'normal');
       doc.setFontSize(6.5);
       text('ANDA HEMAT :', marginX, y);
-      text(Number(totalDiscount).toLocaleString('id-ID'), pageWidth - marginX, y, { align: 'right' });
+      text(formatNumber(totalDiscount, currencyCode), pageWidth - marginX, y, { align: 'right' });
       y += lineHeight;
     }
 
@@ -400,7 +434,20 @@ export default function ExpenseLedger () {
             <span>
               {personFilter === 'All' ? 'Total Spent' : `${personFilter}'s Total`}
             </span>
-            <strong>{formatCurrency(totalSpent)}</strong>
+            <strong>{formatCurrency(totalSpent, currencyCode)}</strong>
+          </div>
+          <div className="stat-card">
+            <span>Currency</span>
+            <select
+              id="currencySelect"
+              value={currencyCode}
+              onChange={(e) => setCurrencyCode(e.target.value)}
+              title="Change the currency used for display and PDF export"
+            >
+              {Object.entries(CURRENCIES).map(([code, meta]) => (
+                <option key={code} value={code}>{code} — {meta.label}</option>
+              ))}
+            </select>
           </div>
         </section>
 
@@ -413,7 +460,7 @@ export default function ExpenseLedger () {
                 style={{ '--person-color': stringToColor(p.person) }}
               >
                 <span className="person-name" style={{ color: stringToColor(p.person) }}>{p.person}</span>
-                <strong className="person-total">{formatCurrency(p.total)}</strong>
+                <strong className="person-total">{formatCurrency(p.total, currencyCode)}</strong>
                 <span className="person-count">{p.count} item{p.count > 1 ? 's' : ''}</span>
               </div>
             ))}
@@ -537,7 +584,7 @@ export default function ExpenseLedger () {
                     />
                   </label>
                   <label>
-                    Price
+                    Price ({currencyCode})
                     <input
                       type="number"
                       name="price"
@@ -545,6 +592,7 @@ export default function ExpenseLedger () {
                       onChange={handleChange}
                       placeholder="e.g. 3500"
                       min="0"
+                      step="any"
                       required
                     />
                   </label>
@@ -561,7 +609,7 @@ export default function ExpenseLedger () {
                     />
                   </label>
                   <label>
-                    Discount
+                    Discount ({currencyCode})
                     <input
                       type="number"
                       name="discount"
@@ -569,6 +617,7 @@ export default function ExpenseLedger () {
                       onChange={handleChange}
                       placeholder="0"
                       min="0"
+                      step="any"
                     />
                   </label>
                   <label>
@@ -629,12 +678,12 @@ export default function ExpenseLedger () {
                       </span>
                     </div>
                     <div className="expense-product">{expense.productName}</div>
-                    <div className="expense-price">{formatCurrency(expense.price)}</div>
+                    <div className="expense-price">{formatCurrency(expense.price, currencyCode)}</div>
                     <div className="expense-qty">{expense.quantity}</div>
                     <div className="expense-discount">
-                      {expense.discount > 0 ? formatCurrency(expense.discount) : '-'}
+                      {expense.discount > 0 ? formatCurrency(expense.discount, currencyCode) : '-'}
                     </div>
-                    <div className="expense-subtotal">{formatCurrency(subtotal)}</div>
+                    <div className="expense-subtotal">{formatCurrency(subtotal, currencyCode)}</div>
                     <div className="expense-date">{expense.date}</div>
                     <div className="expense-actions">
                       <button
